@@ -60,7 +60,7 @@ Use a configuration like:
   }
 }
 ```
-Then restart Claude Desktop. Claude should discover the `mani-mcp` server and list the tools (`get_all_pms`, `get_a_pm`, `search_pms`).
+Then restart Claude Desktop. Claude should discover the `mani-mcp` server and list the tools (`get_service`, `search_services`, etc.).
 
 ### Configure Cursor (MCP)
 Cursor supports MCP servers via a JSON config. On macOS, create or edit:
@@ -83,8 +83,9 @@ Example:
 Restart Cursor after saving the file.
 
 ### How to Try It in Claude/Cursor
-- Ask Claude/Cursor to use tools, e.g., “Use `get_all_pms`” or “Call `get_a_pm` with `country=India`”.
-- You should see tool results reflecting the in-memory dataset initialized on startup.
+- Ask Claude or Cursor to use the MCP tools, e.g., “Use `get_all_services`” or “Call `get_service` with `name=foo-service`”.
+- You can also try: “Search services with `search_services` and `keyword=payment`”, “List dependencies for `name=foo-service`”, or “Show services by `status=HEALTHY`”.
+- Tool results will reflect the in-memory microservice catalog initialized at startup.
 
 ### Project Structure (key parts)
 - `src/main/java/com/mani/poc/mcp/McpApplication.java`: Spring Boot entry + tool registration
