@@ -1,22 +1,101 @@
-# MCP Server
+## MCP + Spring Boot + Claude + Cursor (POC)
 
-## Overview
-The MCP (Microservice Control Point) Server is a Spring Boot-based application designed to manage and control microservices. It provides a structured way to handle microservice interactions and configurations.
+### Overview
+This Proof of Concept demonstrates an MCP (Model Context Protocol) server implemented with Spring Boot and Spring AI Tools, integrated for use with Claude Desktop and Cursor. The server exposes simple tools around a small in-memory dataset of prime ministers to showcase tool invocation from MCP-compatible clients.
 
-## Features
-- Built with **Java** and **Spring Boot**.
-- Uses **Gradle** for dependency management and build automation.
-- Implements modern Java features like `record` for data representation.
+### Tech Stack
+- **Language**: Java 17+
+- **Framework**: Spring Boot + Spring AI Tools
+- **Build**: Gradle
 
-## Project Structure
-- **Languages**: Java
-- **Framework**: Spring Boot
-- **Build Tool**: Gradle
+### Tools Exposed (via Spring AI Tools)
+These are available to MCP clients once the server is running:
+- **get_all_pms**: Returns the full list of prime ministers.
+- **get_a_pm**: Returns a prime minister by country. Input: `country` (String).
+- **search_pms**: Searches countries by a keyword. Input: `keyword` (String).
 
-## Prerequisites
-- **Java Development Kit (JDK)**: Version 17 or higher.
-- **Gradle**: Installed and configured.
-- **IDE**: IntelliJ IDEA (recommended).
+Data model returned by the tools:
+- `PrimeMinister { country: String, name: String }`
 
-## How to Run
-1. Clone the reposit
+### Prerequisites
+- JDK 17+
+- macOS/Linux shell
+- Optional: IntelliJ IDEA or Cursor for development
+
+### Build and Run (local)
+1. Build JAR
+```bash
+./gradlew clean build
+```
+2. Run as Spring Boot app
+```bash
+./gradlew bootRun
+```
+or run the built JAR directly:
+```bash
+java -jar ./build/libs/mcp-0.0.1-SNAPSHOT.jar
+```
+
+### Configure Claude Desktop (MCP)
+Add or update your Claude Desktop MCP config (on macOS):
+`~/Library/Application Support/Claude/claude_desktop_config.json`
+
+Use a configuration like:
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/mani/Documents/Workspace/AI_MCP/"]
+    },
+    "mani-mcp": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "/Users/mani/Documents/Workspace/AI_MCP/mcp/build/libs/mcp-0.0.1-SNAPSHOT.jar"
+      ]
+    }
+  }
+}
+```
+Then restart Claude Desktop. Claude should discover the `mani-mcp` server and list the tools (`get_all_pms`, `get_a_pm`, `search_pms`).
+
+### Configure Cursor (MCP)
+Cursor supports MCP servers via a JSON config. On macOS, create or edit:
+`~/Library/Application Support/Cursor/mcp.json`
+
+Example:
+```json
+{
+  "mcpServers": {
+    "mani-mcp": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "/Users/mani/Documents/Workspace/AI_MCP/mcp/build/libs/mcp-0.0.1-SNAPSHOT.jar"
+      ]
+    }
+  }
+}
+```
+Restart Cursor after saving the file.
+
+### How to Try It in Claude/Cursor
+- Ask Claude/Cursor to use tools, e.g., “Use `get_all_pms`” or “Call `get_a_pm` with `country=India`”.
+- You should see tool results reflecting the in-memory dataset initialized on startup.
+
+### Project Structure (key parts)
+- `src/main/java/com/mani/poc/mcp/McpApplication.java`: Spring Boot entry + tool registration
+- `src/main/java/com/mani/poc/mcp/service/PrimeMinisterService.java`: Tool implementations
+- `src/main/java/com/mani/poc/mcp/pojo/PrimeMinister.java`: Data model
+
+### Testing
+Run unit tests and view reports:
+```bash
+./gradlew test
+open ./build/reports/tests/test/index.html
+```
+
+### Notes
+- This POC focuses on tool exposure through MCP; it intentionally does not expose REST endpoints.
+- Update absolute paths in MCP configs as needed for your environment.
