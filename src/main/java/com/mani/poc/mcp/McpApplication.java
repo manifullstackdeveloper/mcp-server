@@ -1,6 +1,6 @@
 package com.mani.poc.mcp;
 
-import com.mani.poc.mcp.service.PrimeMinisterService;
+import com.mani.poc.mcp.service.ServiceCatalogService;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.boot.SpringApplication;
@@ -17,7 +17,7 @@ public class McpApplication {
 		}
 
 		@Bean
-		public List<ToolCallback> danTools(PrimeMinisterService primeMinisterService) {
-			return List.of(ToolCallbacks.from(primeMinisterService));
+		public List<ToolCallback> mcpTools(ServiceCatalogService serviceCatalogService) {
+			return List.of(ToolCallbacks.from(serviceCatalogService));
 		}
 	}

@@ -9,13 +9,15 @@ This Proof of Concept demonstrates an MCP (Model Context Protocol) server implem
 - **Build**: Gradle
 
 ### Tools Exposed (via Spring AI Tools)
-These are available to MCP clients once the server is running:
-- **get_all_pms**: Returns the full list of prime ministers.
-- **get_a_pm**: Returns a prime minister by country. Input: `country` (String).
-- **search_pms**: Searches countries by a keyword. Input: `keyword` (String).
+Available to MCP clients once the server is running:
+- **get_all_services**: List all microservices in the catalog.
+- **get_service**: Get a microservice by `name`.
+- **search_services**: Search by keyword in name, description, or tags.
+- **list_dependencies**: List direct dependencies for a given `name`.
+- **services_by_status**: Filter services by `status` (e.g., HEALTHY, DEGRADED).
 
 Data model returned by the tools:
-- `PrimeMinister { country: String, name: String }`
+- `Microservice { name, owner, description, tags[], dependencies[], repoUrl, environment, status, lastDeployedAt }`
 
 ### Prerequisites
 - JDK 17+
@@ -86,8 +88,8 @@ Restart Cursor after saving the file.
 
 ### Project Structure (key parts)
 - `src/main/java/com/mani/poc/mcp/McpApplication.java`: Spring Boot entry + tool registration
-- `src/main/java/com/mani/poc/mcp/service/PrimeMinisterService.java`: Tool implementations
-- `src/main/java/com/mani/poc/mcp/pojo/PrimeMinister.java`: Data model
+- `src/main/java/com/mani/poc/mcp/service/ServiceCatalogService.java`: Tool implementations
+- `src/main/java/com/mani/poc/mcp/pojo/Microservice.java`: Data model
 
 ### Testing
 Run unit tests and view reports:
